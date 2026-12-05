@@ -12,7 +12,7 @@
 ![Svelte 5](https://img.shields.io/badge/Svelte-5-ff3e00?style=flat-square&logo=svelte&logoColor=white)
 ![TypeScript](https://img.shields.io/badge/TypeScript-strict-3178c6?style=flat-square&logo=typescript&logoColor=white)
 ![Cloudflare Workers](https://img.shields.io/badge/Cloudflare-Workers-f38020?style=flat-square&logo=cloudflare&logoColor=white)
-![Tests](https://img.shields.io/badge/tests-46%20unit%20%C2%B7%2085%20e2e-2f7d32?style=flat-square)
+![Tests](https://img.shields.io/badge/tests-46%20unit%20%C2%B7%2090%20e2e-2f7d32?style=flat-square)
 ![Lighthouse](https://img.shields.io/badge/Lighthouse-100%20a11y%20%C2%B7%20100%20SEO-2f7d32?style=flat-square)
 [![Green Software Practitioner](https://img.shields.io/badge/Green%20Software-Practitioner-0f5c4c?style=flat-square)](https://badges.greensoftware.foundation/awards/8a6dc07a-8c02-446e-9627-2a60db68d320)
 
@@ -258,7 +258,7 @@ Component kinds are `compute`, `storage`, `network` and `device`. Grid keys look
 ```bash
 npm run check      # svelte-check (0 errors, 0 warnings) and the Worker's TypeScript
 npm test           # 46 unit tests for the engine
-npm run test:e2e   # 85 Playwright tests: 17 scenarios × 5 browser profiles
+npm run test:e2e   # 90 Playwright tests: 18 scenarios × 5 browser profiles
 ```
 
 The unit tests pin the engine to the course's own worked examples, for instance that 10 kWh at a PUE of 1.5 is 15 kWh, and that a 4,000 kg server over four years is 1,000 kg a year (800 kg over five). They also check that hostile or corrupt tokens decode to `null` instead of throwing, and that the time-shift lever refuses to invent a saving without a live forecast.
