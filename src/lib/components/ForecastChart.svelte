@@ -76,10 +76,13 @@
     return out;
   });
 
+  // Pick the smallest hour step whose labels fit the plot width (about 64px each).
+  const narrow = $derived(width < 480);
   const xTicks = $derived.by(() => {
     if (!points.length) return [];
-    const span = t1 - t0;
-    const every = span > 36 * 3_600_000 ? 6 : span > 12 * 3_600_000 ? 3 : 1;
+    const hours = (t1 - t0) / 3_600_000;
+    const room = Math.max(1, Math.floor((width - pad.l - pad.r) / (narrow ? 44 : 64)));
+    const every = [1, 3, 6, 12, 24].find((h) => hours / h <= room) ?? 24;
     const out: number[] = [];
     const start = new Date(t0);
     start.setMinutes(0, 0, 0);
@@ -157,7 +160,9 @@
     {/if}
 
     {#if highlight}
-      <rect class="window" x={x(highlight.start)} y={pad.t} width={Math.max(2, x(highlight.end) - x(highlight.start))} height={height - pad.t - pad.b} rx="2" />
+      <rect class="window" x={x(highlight.start)} y={pad.t} width={Math.max(2, x(highlight.end) - x(highlight.start))} height={height - pad.t - pad.b} />
+      <line class="window-rule" x1={x(highlight.start)} x2={x(highlight.end)} y1={pad.t} y2={pad.t} />
+      <text class="window-label" x={x(highlight.start) + 4} y={pad.t + 13}>cleanest</text>
     {/if}
 
     <path class="area" d={areaPath} />
@@ -171,7 +176,7 @@
 
     {#each xTicks as t (t)}
       <text class="axis" x={x(t)} y={height - pad.b + 16} text-anchor="middle">
-        {new Date(t).getHours() === 0 ? dayFmt.format(t) : hourFmt.format(t).replace(/:00$/, '')}
+        {new Date(t).getHours() === 0 ? dayFmt.format(t) : narrow ? String(new Date(t).getHours()).padStart(2, '0') : hourFmt.format(t).replace(/:00$/, '')}
       </text>
     {/each}
 
@@ -195,10 +200,10 @@
     position: relative;
     width: 100%;
     --c-line: var(--cobalt-ink);
-    --c-area: rgba(35, 52, 144, 0.1);
+    --c-area: rgba(35, 52, 144, 0.07);
     --c-axis: var(--ink-3);
     --c-grid: var(--rule);
-    --c-window: rgba(230, 207, 46, 0.55);
+    --c-window: rgba(230, 207, 46, 0.35);
     --c-now: var(--vermilion);
   }
   .chart--cobalt {
@@ -247,6 +252,15 @@
   }
   .window {
     fill: var(--c-window);
+  }
+  .window-rule {
+    stroke: var(--citrine-deep);
+    stroke-width: 2;
+  }
+  .window-label {
+    fill: var(--c-axis);
+    font-size: 10.5px;
+    font-weight: 650;
   }
   .now {
     stroke: var(--c-now);

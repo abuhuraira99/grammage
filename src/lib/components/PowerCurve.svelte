@@ -42,7 +42,9 @@
       <path class="curve" d={curve} />
       <line class="drop" x1={x(utilization)} x2={x(utilization)} y1={y(0)} y2={y(pf)} />
       <circle class="dot" cx={x(utilization)} cy={y(pf)} r="5.5" />
-      <text class="note" x={x(0) + 6} y={y(0.12) - 8}>idle still draws 12%</text>
+      <line class="leader" x1={x(0)} y1={y(0.12)} x2={x(0.62)} y2={y(0.12)} />
+      <circle class="idle" cx={x(0)} cy={y(0.12)} r="3" />
+      <text class="note" x={x(0.63)} y={y(0.12)} dy="0.32em">idle still draws 12%</text>
     </svg>
   </div>
   <label class="pc__slider">
@@ -99,6 +101,17 @@
   }
   .note {
     font-size: 11px;
+    fill: var(--ink-2);
+    paint-order: stroke;
+    stroke: var(--pristine);
+    stroke-width: 4px;
+  }
+  .leader {
+    stroke: var(--ink-3);
+    stroke-width: 1;
+    stroke-dasharray: 2 3;
+  }
+  .idle {
     fill: var(--ink-2);
   }
   .pc__slider {
