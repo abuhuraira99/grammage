@@ -17,11 +17,13 @@
   --citrine-deep: #b8a21a;
   --vermilion: #d9442a;
   --vermilion-ink: #a8301b;
+  /* Vermilion as a paper ground: a shade deeper so white text clears 4.5:1. */
+  --vermilion-stock: #c63a22;
 
   /* Inks */
   --ink: #16181d;
   --ink-2: #474c57;
-  --ink-3: #6b707b;
+  --ink-3: #595e68;
   --rule: rgba(22, 24, 29, 0.14);
   --rule-strong: rgba(22, 24, 29, 0.28);
   --on-cobalt: #ffffff;
@@ -82,6 +84,7 @@
 }
 
 html {
+  overflow-x: clip;
   -webkit-text-size-adjust: 100%;
   text-size-adjust: 100%;
   scroll-behavior: smooth;
@@ -268,7 +271,7 @@ samp,
   color: var(--ink);
 }
 .stock--vermilion {
-  background-color: var(--vermilion);
+  background-color: var(--vermilion-stock);
   color: #fff;
 }
 .stock--vermilion::before {

@@ -73,11 +73,8 @@
     gap: var(--s-6);
   }
   h2 {
-    font-size: 0.8rem;
-    font-weight: 700;
-    font-stretch: 85%;
-    letter-spacing: 0.08em;
-    text-transform: uppercase;
+    font-size: 0.9rem;
+    font-weight: 650;
     color: var(--on-cobalt-2);
     margin-bottom: var(--s-3);
   }
