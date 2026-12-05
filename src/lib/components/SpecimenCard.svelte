@@ -78,7 +78,7 @@
         <p class="weight__line">
           <span class="weight__value"><Settle grams={result.sci} /></span><span class="weight__unit">{sciMass.unit}</span>
         </p>
-        <p class="weight__per">CO<sub>2</sub>e per {unit}</p>
+        <p class="weight__per">CO<sub>2</sub>e per {unit} <Ticket label="Working" text="SCI = ((E × I) + M) / R for one month: {massText(result.carbonG)} over {count(result.units)} {plural(unit, result.units)}." /></p>
       </div>
 
       <div class="split" aria-label="Operational {percent(opShare)}, embodied {percent(1 - opShare)}">
@@ -95,7 +95,7 @@
       <dl class="facts">
         <div>
           <dt>Energy</dt>
-          <dd class="num">{energy(result.energyKwh)} <span class="per">a month</span></dd>
+          <dd class="num">{energy(result.energyKwh)} <span class="per">a month</span> <Ticket text={result.measuredShare >= 0.5 ? `Mostly measured energy (${percent(result.measuredShare)}), PUE included.` : `Calculated with the Teads CPU power curve, memory, storage and network coefficients, PUE included. ${percent(result.measuredShare)} measured.`} /></dd>
         </div>
         <div>
           <dt>Grid</dt>
@@ -110,7 +110,7 @@
         </div>
         <div>
           <dt>Volume</dt>
-          <dd class="num">{count(result.units)} {plural(unit, result.units)}</dd>
+          <dd class="num">{count(result.units)} {plural(unit, result.units)} <Ticket text="Functional unit R for one month, supplied by the label author." /></dd>
         </div>
       </dl>
 
@@ -149,20 +149,20 @@
           <table class="working">
             <caption class="visually-hidden">Per-component working, one month</caption>
             <thead>
-              <tr><th scope="col">Component</th><th scope="col">E</th><th scope="col">I</th><th scope="col">E×I</th><th scope="col">M</th><th scope="col">Scope</th></tr>
+              <tr><th scope="col">Component</th><th scope="col">E</th><th scope="col">I</th><th scope="col" class="col-ei">E×I</th><th scope="col">M</th><th scope="col" class="col-scope">Scope</th></tr>
             </thead>
             <tbody>
               {#each result.components as c (c.id)}
                 <tr class:out={!c.included}>
                   <th scope="row">
                     {c.name}
-                    <span class="how">{c.included ? c.method : 'excluded'}</span>
+                    <span class="how">{c.included ? c.method : 'excluded'}<span class="how__scope"> · scope {c.operationalScope}/{c.embodiedScope}</span></span>
                   </th>
                   <td class="num">{energy(c.energyKwh)}</td>
                   <td class="num">{Math.round(c.intensity)}</td>
-                  <td class="num">{massText(c.operationalG)}</td>
+                  <td class="num col-ei">{massText(c.operationalG)}</td>
                   <td class="num">{massText(c.embodiedG)}</td>
-                  <td class="num">{c.operationalScope}/{c.embodiedScope}</td>
+                  <td class="num col-scope">{c.operationalScope}/{c.embodiedScope}</td>
                 </tr>
               {/each}
             </tbody>
@@ -218,6 +218,13 @@
     transform: rotateY(180deg);
     gap: var(--s-3);
   }
+  /* Only the face in view sizes the card; the other lies over it. */
+  .card:not(.flipped) .face.face--back,
+  .card.flipped .face.face--front {
+    position: absolute;
+    inset: 0;
+    overflow: hidden;
+  }
   .card--pristine {
     --face-bg: var(--pristine);
   }
@@ -227,9 +234,9 @@
     --card-rule: rgba(22, 24, 29, 0.2);
   }
   .card--vermilion {
-    --face-bg: var(--vermilion);
+    --face-bg: var(--vermilion-stock);
     --card-ink: #fff;
-    --card-ink-2: #ffe2da;
+    --card-ink-2: #fff3ef;
     --card-rule: rgba(255, 255, 255, 0.3);
   }
   .card--mist {
@@ -449,20 +456,20 @@
     background: color-mix(in srgb, currentColor 8%, transparent);
   }
 
-  /* The rivet that holds the swatch book together. */
+  /* The punched hole the swatch book's rivet passes through. Its fill is the
+     ground behind the card (set by the surrounding section as --hole), with a
+     thin eyelet ring and an inner shadow so it reads as cut through the stock. */
   .rivet {
     position: absolute;
     left: 1.05rem;
     bottom: 1.05rem;
-    width: 0.95rem;
-    height: 0.95rem;
+    width: 0.9rem;
+    height: 0.9rem;
     border-radius: 50%;
-    background:
-      radial-gradient(circle at 35% 30%, #f4f5f7 0 18%, transparent 22%),
-      radial-gradient(circle at 50% 50%, #9aa0a8 0 45%, #5d636c 62%, #3a3f46 100%);
+    background: var(--hole, var(--desk));
     box-shadow:
-      inset 0 0 0 1px rgba(0, 0, 0, 0.35),
-      0 1px 1px rgba(255, 255, 255, 0.5);
+      0 0 0 1.5px rgba(22, 24, 29, 0.28),
+      inset 0 1px 2px rgba(0, 0, 0, 0.45);
   }
 
   /* Back */
@@ -525,6 +532,21 @@
   }
   .working th:first-child {
     text-align: left;
+  }
+  .how__scope {
+    display: none;
+  }
+  @container (max-width: 24rem) {
+    .terms {
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+    }
+    .col-ei,
+    .col-scope {
+      display: none;
+    }
+    .how__scope {
+      display: inline;
+    }
   }
   .how {
     display: block;
