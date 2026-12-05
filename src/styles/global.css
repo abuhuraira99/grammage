@@ -1,0 +1,477 @@
+/*
+ * Grammage — paper stocks.
+ * The world is a paper merchant's swatch book: coloured stocks, printed ink,
+ * a rivet that holds the fan together. Colours are named after the stocks.
+ */
+
+:root {
+  /* Stocks */
+  --cobalt: #233490;
+  --cobalt-ink: #17236b;
+  --cobalt-mark: #4058c8;
+  --pristine: #f3f4f1;
+  --desk: #e4e6e2;
+  --mist: #c9d4d8;
+  --mist-light: #dfe6e8;
+  --citrine: #e6cf2e;
+  --citrine-deep: #b8a21a;
+  --vermilion: #d9442a;
+  --vermilion-ink: #a8301b;
+
+  /* Inks */
+  --ink: #16181d;
+  --ink-2: #474c57;
+  --ink-3: #6b707b;
+  --rule: rgba(22, 24, 29, 0.14);
+  --rule-strong: rgba(22, 24, 29, 0.28);
+  --on-cobalt: #ffffff;
+  --on-cobalt-2: #cdd4f3;
+  --on-cobalt-rule: rgba(255, 255, 255, 0.22);
+
+  /* Data */
+  --data-operational: #4058c8;
+  --data-embodied: #d9442a;
+  --data-clean: #b8a21a;
+
+  /* Type */
+  --font-sans: 'Archivo Variable', 'Archivo', ui-sans-serif, system-ui, -apple-system, 'Segoe UI', Roboto, sans-serif;
+  --font-mono: 'Martian Mono Variable', 'Martian Mono', ui-monospace, 'SFMono-Regular', Consolas, monospace;
+  --fs-display: clamp(2.5rem, 1.1rem + 5.4vw, 5.75rem);
+  --fs-h1: clamp(2.1rem, 1.3rem + 2.8vw, 3.5rem);
+  --fs-h2: clamp(1.6rem, 1.2rem + 1.4vw, 2.4rem);
+  --fs-h3: clamp(1.15rem, 1.05rem + 0.4vw, 1.35rem);
+  --fs-body: 1.0625rem;
+  --fs-small: 0.9rem;
+  --fs-micro: 0.78rem;
+
+  /* Space: one rhythm, 4px base */
+  --s-1: 0.25rem;
+  --s-2: 0.5rem;
+  --s-3: 0.75rem;
+  --s-4: 1rem;
+  --s-5: 1.5rem;
+  --s-6: 2rem;
+  --s-7: 3rem;
+  --s-8: 4.5rem;
+  --s-9: 7rem;
+
+  --page-max: 82rem;
+  --gutter: clamp(1.1rem, 0.6rem + 2.4vw, 3rem);
+
+  /* Paper */
+  --radius-card: 6px;
+  --radius-control: 4px;
+  --shadow-sheet: 0 1px 1px rgba(16, 20, 40, 0.1), 0 3px 8px -2px rgba(16, 20, 40, 0.12);
+  --shadow-card: 0 1px 1px rgba(16, 20, 40, 0.14), 0 8px 18px -6px rgba(16, 20, 40, 0.22), 0 28px 48px -22px rgba(16, 20, 40, 0.42);
+  --shadow-lift: 0 2px 2px rgba(16, 20, 40, 0.14), 0 14px 26px -8px rgba(16, 20, 40, 0.28), 0 40px 70px -26px rgba(16, 20, 40, 0.5);
+
+  --ease-out: cubic-bezier(0.16, 1, 0.3, 1);
+  --ease-in-out: cubic-bezier(0.65, 0, 0.35, 1);
+
+  /* Fibre texture: fine paper grain, drawn once, tiled. */
+  --fibre: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='180' height='180'%3E%3Cfilter id='f'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.85' numOctaves='3' stitchTiles='stitch'/%3E%3CfeColorMatrix values='0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0.55 0'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23f)'/%3E%3C/svg%3E");
+
+  color-scheme: light;
+  accent-color: var(--cobalt);
+}
+
+*,
+*::before,
+*::after {
+  box-sizing: border-box;
+}
+
+html {
+  -webkit-text-size-adjust: 100%;
+  text-size-adjust: 100%;
+  scroll-behavior: smooth;
+  scrollbar-color: rgba(22, 24, 29, 0.35) transparent;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  html {
+    scroll-behavior: auto;
+  }
+  *,
+  *::before,
+  *::after {
+    animation-duration: 0.01ms !important;
+    animation-iteration-count: 1 !important;
+    transition-duration: 0.01ms !important;
+  }
+}
+
+body {
+  margin: 0;
+  min-height: 100vh;
+  overflow-x: clip;
+  font-family: var(--font-sans);
+  font-size: var(--fs-body);
+  line-height: 1.55;
+  color: var(--ink);
+  background: var(--desk);
+  font-kerning: normal;
+  font-optical-sizing: auto;
+  -webkit-font-smoothing: antialiased;
+  -moz-osx-font-smoothing: grayscale;
+  text-rendering: optimizeLegibility;
+}
+
+::selection {
+  background: var(--citrine);
+  color: var(--ink);
+}
+
+::-webkit-scrollbar {
+  width: 11px;
+  height: 11px;
+}
+::-webkit-scrollbar-track {
+  background: transparent;
+}
+::-webkit-scrollbar-thumb {
+  background: rgba(22, 24, 29, 0.28);
+  border: 3px solid transparent;
+  background-clip: padding-box;
+  border-radius: 8px;
+}
+::-webkit-scrollbar-thumb:hover {
+  background-color: rgba(22, 24, 29, 0.45);
+}
+
+h1,
+h2,
+h3,
+h4 {
+  margin: 0;
+  line-height: 1.08;
+  font-weight: 760;
+  font-stretch: 106%;
+  letter-spacing: -0.018em;
+  text-wrap: balance;
+}
+
+p {
+  margin: 0;
+  text-wrap: pretty;
+}
+
+a {
+  color: inherit;
+  text-decoration-thickness: 1px;
+  text-underline-offset: 0.22em;
+  text-decoration-color: color-mix(in srgb, currentColor 45%, transparent);
+  transition: text-decoration-color 160ms var(--ease-out);
+}
+a:hover {
+  text-decoration-color: currentColor;
+}
+
+img,
+svg {
+  display: block;
+  max-width: 100%;
+}
+
+button,
+input,
+select,
+textarea {
+  font: inherit;
+  color: inherit;
+  letter-spacing: inherit;
+}
+
+button {
+  cursor: pointer;
+}
+
+:focus-visible {
+  outline: 2px solid var(--cobalt);
+  outline-offset: 3px;
+  border-radius: 2px;
+}
+
+input::placeholder,
+textarea::placeholder {
+  color: var(--ink-3);
+  opacity: 1;
+}
+
+input,
+textarea {
+  caret-color: var(--cobalt);
+}
+
+code,
+kbd,
+samp,
+.mono {
+  font-family: var(--font-mono);
+  font-size: 0.86em;
+  font-variant-ligatures: none;
+}
+
+.num {
+  font-variant-numeric: tabular-nums lining-nums;
+}
+
+.visually-hidden {
+  position: absolute !important;
+  width: 1px;
+  height: 1px;
+  padding: 0;
+  margin: -1px;
+  overflow: hidden;
+  clip: rect(0, 0, 0, 0);
+  white-space: nowrap;
+  border: 0;
+}
+
+.wrap {
+  width: 100%;
+  max-width: var(--page-max);
+  margin-inline: auto;
+  padding-inline: var(--gutter);
+}
+
+/* A sheet of stock: colour, grain. */
+.stock {
+  position: relative;
+  isolation: isolate;
+}
+.stock::before {
+  content: '';
+  position: absolute;
+  inset: 0;
+  z-index: -1;
+  background-image: var(--fibre);
+  background-size: 180px 180px;
+  opacity: 0.09;
+  mix-blend-mode: multiply;
+  pointer-events: none;
+  border-radius: inherit;
+}
+.stock--cobalt {
+  background-color: var(--cobalt);
+  color: var(--on-cobalt);
+}
+.stock--cobalt::before {
+  opacity: 0.16;
+  mix-blend-mode: overlay;
+}
+.stock--pristine {
+  background-color: var(--pristine);
+}
+.stock--citrine {
+  background-color: var(--citrine);
+  color: var(--ink);
+}
+.stock--vermilion {
+  background-color: var(--vermilion);
+  color: #fff;
+}
+.stock--vermilion::before {
+  mix-blend-mode: overlay;
+  opacity: 0.18;
+}
+.stock--mist {
+  background-color: var(--mist);
+}
+
+.stock--cobalt :focus-visible,
+.stock--vermilion :focus-visible {
+  outline-color: var(--citrine);
+}
+
+/* Buttons are cut stock tabs. */
+.btn {
+  --btn-bg: transparent;
+  --btn-fg: currentColor;
+  --btn-bd: currentColor;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 0.55em;
+  min-height: 2.75rem;
+  padding: 0.55rem 1.15rem;
+  border: 1.5px solid var(--btn-bd);
+  border-radius: var(--radius-control);
+  background: var(--btn-bg);
+  color: var(--btn-fg);
+  font-weight: 650;
+  font-stretch: 94%;
+  font-size: 0.98rem;
+  letter-spacing: 0.005em;
+  line-height: 1.1;
+  text-decoration: none;
+  white-space: nowrap;
+  transition:
+    transform 180ms var(--ease-out),
+    box-shadow 180ms var(--ease-out),
+    background-color 180ms var(--ease-out),
+    color 180ms var(--ease-out);
+}
+.btn:hover {
+  transform: translateY(-1px);
+}
+.btn:active {
+  transform: translateY(0);
+}
+.btn[disabled] {
+  opacity: 0.45;
+  cursor: not-allowed;
+  transform: none;
+}
+.btn--primary {
+  --btn-bg: var(--citrine);
+  --btn-fg: var(--ink);
+  --btn-bd: var(--citrine);
+  box-shadow: 0 1px 0 rgba(0, 0, 0, 0.18), 0 6px 14px -6px rgba(0, 0, 0, 0.35);
+}
+.btn--primary:hover {
+  box-shadow: 0 1px 0 rgba(0, 0, 0, 0.18), 0 10px 20px -8px rgba(0, 0, 0, 0.45);
+}
+.btn--ink {
+  --btn-bg: var(--ink);
+  --btn-fg: var(--pristine);
+  --btn-bd: var(--ink);
+}
+.btn--cobalt {
+  --btn-bg: var(--cobalt);
+  --btn-fg: #fff;
+  --btn-bd: var(--cobalt);
+}
+.btn--ghost {
+  --btn-bd: var(--rule-strong);
+}
+.btn--small {
+  min-height: 2.25rem;
+  padding: 0.35rem 0.8rem;
+  font-size: 0.88rem;
+}
+
+/* Form controls, printed onto the sheet. */
+.field {
+  display: grid;
+  gap: 0.35rem;
+  min-width: 0;
+}
+.field__label {
+  font-size: var(--fs-small);
+  font-weight: 600;
+  color: var(--ink-2);
+  line-height: 1.3;
+}
+.field__hint {
+  font-size: var(--fs-micro);
+  color: var(--ink-3);
+  line-height: 1.4;
+}
+.control {
+  width: 100%;
+  min-height: 2.6rem;
+  padding: 0.5rem 0.7rem;
+  border: 1px solid var(--rule-strong);
+  border-radius: var(--radius-control);
+  background: #fff;
+  color: var(--ink);
+  font-variant-numeric: tabular-nums;
+  transition:
+    border-color 150ms var(--ease-out),
+    box-shadow 150ms var(--ease-out);
+}
+.control:hover {
+  border-color: rgba(22, 24, 29, 0.45);
+}
+.control:focus-visible {
+  outline: none;
+  border-color: var(--cobalt);
+  box-shadow: 0 0 0 3px rgba(35, 52, 144, 0.22);
+}
+.control[aria-invalid='true'] {
+  border-color: var(--vermilion);
+  box-shadow: 0 0 0 3px rgba(217, 68, 42, 0.15);
+}
+select.control {
+  appearance: none;
+  padding-right: 2.1rem;
+  background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='12' height='8' fill='none' stroke='%2316181d' stroke-width='1.6'%3E%3Cpath d='M1 1.5l5 5 5-5'/%3E%3C/svg%3E");
+  background-repeat: no-repeat;
+  background-position: right 0.8rem center;
+  text-overflow: ellipsis;
+}
+input[type='range'] {
+  width: 100%;
+  accent-color: var(--cobalt);
+}
+
+/* Tags printed like stock labels: condensed caps. */
+.tag {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.35em;
+  padding: 0.12rem 0.45rem;
+  border-radius: 2px;
+  font-size: 0.72rem;
+  font-weight: 650;
+  font-stretch: 80%;
+  letter-spacing: 0.06em;
+  text-transform: uppercase;
+  line-height: 1.4;
+  white-space: nowrap;
+}
+.tag--estimate {
+  background: var(--citrine);
+  color: var(--ink);
+}
+.tag--outline {
+  border: 1px solid currentColor;
+}
+.tag--ink {
+  background: var(--ink);
+  color: var(--pristine);
+}
+
+.section-title {
+  font-size: var(--fs-h2);
+}
+
+.lede {
+  font-size: clamp(1.08rem, 1rem + 0.35vw, 1.25rem);
+  line-height: 1.5;
+  max-width: 62ch;
+}
+
+.measure {
+  max-width: 68ch;
+}
+
+.sheet {
+  background: var(--pristine);
+  border-radius: var(--radius-card);
+  box-shadow: var(--shadow-sheet);
+}
+
+@media print {
+  body {
+    background: #fff;
+  }
+  .no-print {
+    display: none !important;
+  }
+}
+
+/* Fields laid out in a grid share label, control and hint rows, so controls line up
+   even when one label wraps. Browsers without subgrid fall back to the plain grid. */
+@supports (grid-template-rows: subgrid) {
+  .form-grid > .field:not(.span-all) {
+    grid-row: span 3;
+    grid-template-rows: subgrid;
+    row-gap: 0.35rem;
+    align-items: end;
+  }
+  .form-grid > .field:not(.span-all) > .field__hint {
+    align-self: start;
+  }
+}
