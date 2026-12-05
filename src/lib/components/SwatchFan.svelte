@@ -1,8 +1,9 @@
 <script lang="ts">
   /**
-   * A swatch book fanned on its rivet. The chosen card stands upright on top;
-   * the rest spread behind it. Pick a card with the tabs, by clicking a card's
-   * edge, or with the arrow keys; the book riffles round to it.
+   * A swatch book fanned on its rivet. The chosen card stands upright on top and
+   * the rest spread behind it. The book itself riffles: arrow keys when it has
+   * focus, a sideways swipe on a trackpad, or a horizontal drag; clicking a
+   * card's visible edge brings it forward. An external index can also drive it.
    */
   import type { Snippet } from 'svelte';
 
@@ -15,12 +16,12 @@
     leaves,
     selected = $bindable(),
     card,
-    showTabs = true,
+    label = 'Swatch book',
   }: {
     leaves: Leaf[];
     selected: string;
     card: Snippet<[Leaf, boolean]>;
-    showTabs?: boolean;
+    label?: string;
   } = $props();
 
   let spread = $state(false);
@@ -28,10 +29,8 @@
     const i = Math.max(0, leaves.findIndex((l) => l.id === selected));
     return [...leaves.slice(i), ...leaves.slice(0, i)];
   });
-
-  function depth(id: string) {
-    return order.findIndex((l) => l.id === id);
-  }
+  const depth = (id: string) => order.findIndex((l) => l.id === id);
+  let current = $derived(leaves.find((l) => l.id === selected));
 
   function step(dir: 1 | -1) {
     const i = leaves.findIndex((l) => l.id === selected);
@@ -39,113 +38,104 @@
   }
 
   function onKey(e: KeyboardEvent) {
-    if (e.key === 'ArrowRight') {
-      e.preventDefault();
-      step(1);
-      focusTab();
-    } else if (e.key === 'ArrowLeft') {
-      e.preventDefault();
-      step(-1);
-      focusTab();
-    }
+    if (e.target !== e.currentTarget) return;
+    if (e.key === 'ArrowRight' || e.key === 'ArrowDown') step(1);
+    else if (e.key === 'ArrowLeft' || e.key === 'ArrowUp') step(-1);
+    else return;
+    e.preventDefault();
   }
 
-  let tablist: HTMLElement | undefined = $state();
-  function focusTab() {
-    queueMicrotask(() => tablist?.querySelector<HTMLElement>('[aria-selected="true"]')?.focus());
+  // Sideways trackpad swipes riffle the book; vertical wheel keeps scrolling the page.
+  let wheelLock = 0;
+  function onWheel(e: WheelEvent) {
+    if (Math.abs(e.deltaX) < 24 || Math.abs(e.deltaX) < Math.abs(e.deltaY)) return;
+    e.preventDefault();
+    const now = performance.now();
+    if (now < wheelLock) return;
+    wheelLock = now + 450;
+    step(e.deltaX > 0 ? 1 : -1);
+  }
+
+  // Horizontal drag, one card per 40px, never starting on a form control.
+  let dragX: number | null = null;
+  let dragged = false;
+  function onDown(e: PointerEvent) {
+    const t = e.target as HTMLElement;
+    if (t.closest('input, select, textarea, button, a, label')) return;
+    dragX = e.clientX;
+    dragged = false;
+  }
+  function onMove(e: PointerEvent) {
+    if (dragX === null) return;
+    const dx = e.clientX - dragX;
+    if (Math.abs(dx) >= 40) {
+      step(dx < 0 ? 1 : -1);
+      dragX = e.clientX;
+      dragged = true;
+    }
+  }
+  function onUp() {
+    dragX = null;
+  }
+  function pick(id: string, e: MouseEvent) {
+    if (dragged) {
+      e.preventDefault();
+      dragged = false;
+      return;
+    }
+    selected = id;
   }
 </script>
 
-<div class="fan-wrap">
-  {#if showTabs}
-  <div class="tabs" role="tablist" aria-label="Swatch book" bind:this={tablist}>
-    {#each leaves as l (l.id)}
-      <button
-        role="tab"
-        id="tab-{l.id}"
-        aria-selected={l.id === selected}
-        aria-controls="leaf-{l.id}"
-        tabindex={l.id === selected ? 0 : -1}
-        onclick={() => (selected = l.id)}
-        onkeydown={onKey}
-      >
-        {l.title}
-      </button>
-    {/each}
-  </div>
-  {/if}
-
-  <div
-    class="fan"
-    class:spread
-    role="presentation"
-    onpointerenter={() => (spread = true)}
-    onpointerleave={() => (spread = false)}
-  >
-    {#each leaves as l (l.id)}
-      {@const d = depth(l.id)}
-      <div
-        class="leaf"
-        id="leaf-{l.id}"
-        role={showTabs ? 'tabpanel' : undefined}
-        aria-labelledby={showTabs ? `tab-${l.id}` : undefined}
-        aria-label={showTabs ? undefined : l.title}
-        aria-hidden={d !== 0}
-        style="--d:{d}; z-index:{leaves.length - d};"
-      >
-        <div class="leaf__body" inert={d !== 0}>{@render card(l, d === 0)}</div>
-        {#if d !== 0}
-          <button class="leaf__pick" tabindex="-1" aria-hidden="true" onclick={() => (selected = l.id)}></button>
-        {/if}
-      </div>
-    {/each}
-  </div>
+<!-- Focusable on purpose: the book is a control that the arrow keys riffle. -->
+<!-- svelte-ignore a11y_no_noninteractive_tabindex, a11y_no_noninteractive_element_interactions -->
+<div
+  class="fan"
+  class:spread
+  role="group"
+  aria-roledescription="swatch book"
+  aria-label="{label}. Showing {current?.title}. Use the left and right arrow keys to riffle."
+  tabindex="0"
+  onkeydown={onKey}
+  onwheel={onWheel}
+  onpointerdown={onDown}
+  onpointermove={onMove}
+  onpointerup={onUp}
+  onpointercancel={onUp}
+  onpointerenter={() => (spread = true)}
+  onpointerleave={() => {
+    spread = false;
+    onUp();
+  }}
+>
+  {#each leaves as l (l.id)}
+    {@const d = depth(l.id)}
+    <div class="leaf" aria-hidden={d !== 0} style="--d:{d}; z-index:{leaves.length - d};">
+      <div class="leaf__body" inert={d !== 0}>{@render card(l, d === 0)}</div>
+      {#if d !== 0}
+        <button class="leaf__pick" tabindex="-1" aria-hidden="true" onclick={(e) => pick(l.id, e)}></button>
+      {/if}
+    </div>
+  {/each}
 </div>
 
 <style>
-  .fan-wrap {
-    display: grid;
-    gap: var(--s-4);
-    width: 100%;
-  }
-  .tabs {
-    display: flex;
-    flex-wrap: wrap;
-    gap: var(--s-2);
-  }
-  .tabs button {
-    min-height: 2.25rem;
-    padding: 0.35rem 0.8rem;
-    border: 1px solid var(--on-cobalt-rule);
-    border-radius: 999px;
-    background: transparent;
-    color: var(--on-cobalt-2);
-    font-size: 0.86rem;
-    font-weight: 560;
-    transition:
-      background-color 160ms var(--ease-out),
-      color 160ms var(--ease-out),
-      border-color 160ms var(--ease-out);
-  }
-  .tabs button:hover {
-    color: #fff;
-    border-color: rgba(255, 255, 255, 0.5);
-  }
-  .tabs button[aria-selected='true'] {
-    background: var(--pristine);
-    color: var(--ink);
-    border-color: var(--pristine);
-  }
-
   .fan {
-    --step: 7.5deg;
+    --step: 11deg;
+    --hole: var(--cobalt);
     position: relative;
     display: grid;
     width: 100%;
     max-width: 27.5rem;
+    touch-action: pan-y;
+    border-radius: var(--radius-card);
   }
   .fan.spread {
-    --step: 11deg;
+    --step: 14deg;
+  }
+  .fan:focus-visible {
+    outline: 2px solid var(--citrine);
+    outline-offset: 8px;
   }
   .leaf {
     grid-area: 1 / 1;
@@ -164,16 +154,17 @@
     z-index: 5;
     border: 0;
     background: transparent;
-    pointer-events: auto;
     cursor: pointer;
     border-radius: var(--radius-card);
   }
+  /* Phones: no room to fan sideways, so the book stacks with a small offset. */
   @media (max-width: 40rem) {
-    .fan {
-      --step: 3.5deg;
+    .leaf {
+      transform-origin: 1.5rem calc(100% - 1.5rem);
+      transform: translate(calc(var(--d) * 5px), calc(var(--d) * -9px)) rotate(calc(var(--d) * 1.2deg));
     }
-    .fan.spread {
-      --step: 5deg;
+    .fan {
+      margin-top: 1.75rem;
     }
   }
   @media (prefers-reduced-motion: reduce) {

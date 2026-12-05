@@ -87,26 +87,10 @@
         <a class="btn" href="/method">How it is calculated</a>
       </div>
 
-      <div class="index">
-        <p class="index__title" id="index-title">In this swatch book</p>
-        <ol aria-labelledby="index-title">
-          {#each leaves as l, i (l.id)}
-            {@const r = l.id === 'yours' ? quickResult : specimens.find((s) => s.t.id === l.id)!.result}
-            {@const unit = l.id === 'yours' ? quick.unit.name : specimens.find((s) => s.t.id === l.id)!.label.unit.name}
-            <li>
-              <button type="button" aria-pressed={selected === l.id} onclick={() => (selected = l.id)}>
-                <span class="index__no num">{String(i + 1).padStart(2, '0')}</span>
-                <span class="index__name">{l.title}</span>
-                <span class="index__w num">{massText(r.sci)} <span>/ {unit}</span></span>
-              </button>
-            </li>
-          {/each}
-        </ol>
-      </div>
     </div>
 
     <div class="hero__book">
-      <SwatchFan {leaves} bind:selected showTabs={false}>
+      <SwatchFan {leaves} bind:selected>
         {#snippet card(leaf, top)}
           {#if leaf.id === 'yours'}
             <SpecimenCard label={quick} result={quickResult} stock="pristine" flippable={top}>
@@ -136,7 +120,23 @@
           {/if}
         {/snippet}
       </SwatchFan>
-      <p class="hero__note">Specimens are synthetic examples. The top card is yours: change its inputs and the weight resettles from real grid data.</p>
+      <p class="hero__note">Specimens are synthetic examples. The top card is yours: change its inputs and the weight resettles from real grid data. Drag, swipe or use the arrow keys to riffle the book.</p>
+    </div>
+
+    <div class="index">
+      <ol aria-label="Swatch book index">
+        {#each leaves as l, i (l.id)}
+          {@const r = l.id === 'yours' ? quickResult : specimens.find((s) => s.t.id === l.id)!.result}
+          {@const unit = l.id === 'yours' ? quick.unit.name : specimens.find((s) => s.t.id === l.id)!.label.unit.name}
+          <li>
+            <button type="button" aria-pressed={selected === l.id} onclick={() => (selected = l.id)}>
+              <span class="index__no num">{String(i + 1).padStart(2, '0')}</span>
+              <span class="index__name">{l.title}</span>
+              <span class="index__w num">{massText(r.sci)} <span>/ {unit}</span></span>
+            </button>
+          </li>
+        {/each}
+      </ol>
     </div>
   </div>
 </section>
@@ -299,7 +299,8 @@
       {#if badgeSrc}
         <img class="api__badge" src={badgeSrc} alt="Badge reading: SCI 2.32 mg CO2e per request" height="22" />
       {/if}
-      <pre class="api__code"><code>curl -X POST {origin}/api/sci \
+      <pre class="api__code"><code>curl -X POST \
+  {origin}/api/sci \
   -H "content-type: application/json" \
   -d @label.json</code></pre>
       <a href="/method#api">API reference <Icon name="arrow-right" size={14} /></a>
@@ -317,14 +318,33 @@
 
 <style>
   /* HERO */
+  /* The fanned leaves run past the hero edges on purpose; the hero clips them
+     so the page itself never scrolls sideways. */
   .hero {
     padding-block: clamp(1.5rem, 4vw, 3.5rem) clamp(3.5rem, 7vw, 6rem);
-    overflow: hidden;
+    overflow: clip;
   }
   .hero__grid {
     display: grid;
     grid-template-columns: minmax(0, 1fr);
+    grid-template-areas:
+      'title'
+      'copy'
+      'book'
+      'index';
     gap: clamp(2rem, 4vw, 3.5rem);
+  }
+  .hero__title {
+    grid-area: title;
+  }
+  .hero__copy {
+    grid-area: copy;
+  }
+  .hero__book {
+    grid-area: book;
+  }
+  .index {
+    grid-area: index;
   }
   .hero__title {
     font-size: var(--fs-display);
@@ -335,7 +355,7 @@
     max-width: 13ch;
   }
   .hero__lede {
-    max-width: 52ch;
+    max-width: 48ch;
     font-size: clamp(1.05rem, 0.98rem + 0.35vw, 1.22rem);
     color: var(--on-cobalt-2);
   }
@@ -343,7 +363,7 @@
     display: flex;
     flex-wrap: wrap;
     gap: var(--s-3);
-    margin-top: var(--s-6);
+    margin-top: var(--s-5);
   }
   .hero__actions .btn:not(.btn--primary) {
     --btn-bd: rgba(255, 255, 255, 0.45);
@@ -356,17 +376,7 @@
 
   /* The swatch book's index: one row per card, its weight set in tabular figures. */
   .index {
-    margin-top: var(--s-7);
     max-width: 34rem;
-  }
-  .index__title {
-    font-size: var(--fs-micro);
-    font-weight: 650;
-    font-stretch: 85%;
-    letter-spacing: 0.08em;
-    text-transform: uppercase;
-    color: var(--on-cobalt-2);
-    margin-bottom: var(--s-2);
   }
   .index ol {
     list-style: none;
@@ -427,11 +437,7 @@
     opacity: 0.75;
     font-size: 0.85em;
   }
-  @media (max-width: 64rem) {
-    .index {
-      margin-top: var(--s-5);
-    }
-  }
+
   .hero__note {
     font-size: var(--fs-micro);
     color: var(--on-cobalt-2);
@@ -454,27 +460,35 @@
   /* Desktop: the headline runs the full width; the swatch book sits under its
      right-hand end, riveted low, and the supporting copy stays small beside it. */
   @media (min-width: 64rem) {
+    .hero {
+      padding-bottom: 0;
+    }
     .hero__grid {
-      grid-template-columns: minmax(0, 1fr) minmax(0, 29rem);
+      grid-template-columns: minmax(0, 0.82fr) minmax(0, 1.18fr);
       grid-template-areas:
         'title title'
-        'copy book';
-      column-gap: clamp(2rem, 6vw, 6rem);
+        'copy book'
+        'index book';
+      grid-template-rows: auto auto 1fr;
+      column-gap: clamp(2rem, 5vw, 5rem);
       row-gap: 0;
     }
     .hero__title {
-      grid-area: title;
       max-width: none;
       font-size: clamp(3.5rem, 1rem + 5.6vw, 6rem);
     }
     .hero__copy {
-      grid-area: copy;
       align-self: start;
       padding-top: var(--s-6);
     }
+    .index {
+      align-self: start;
+      padding-top: var(--s-7);
+      padding-bottom: var(--s-8);
+    }
     .hero__book {
-      grid-area: book;
-      margin-top: calc(var(--s-6) * -1);
+      margin-top: var(--s-6);
+      padding-bottom: clamp(4rem, 9vw, 9rem);
       justify-items: start;
     }
   }
@@ -489,6 +503,7 @@
 
   /* ANATOMY */
   .anatomy {
+    --hole: var(--pristine);
     padding-block: var(--s-9) var(--s-8);
   }
   .anatomy__spread {
@@ -604,7 +619,7 @@
   }
   .offsets .lede {
     margin-top: var(--s-4);
-    color: #ffe9e3;
+    color: #fff;
   }
   .offsets__btn {
     margin-top: var(--s-6);

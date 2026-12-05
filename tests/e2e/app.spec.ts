@@ -42,6 +42,15 @@ test.describe('landing', () => {
     await expect(page.locator('.leaf[aria-hidden="false"] .name')).toHaveText('Model inference API');
   });
 
+  test('the swatch book riffles with the arrow keys', async ({ page }) => {
+    await page.goto('/');
+    await page.locator('.fan').focus();
+    await page.keyboard.press('ArrowRight');
+    await expect(page.locator('.leaf[aria-hidden="false"] .name')).toHaveText('Photo-sharing API');
+    await page.keyboard.press('ArrowLeft');
+    await expect(page.locator('.leaf[aria-hidden="false"] .name')).toHaveText('Your service');
+  });
+
   test('build the full label opens the studio with the quick label', async ({ page }) => {
     await page.goto('/');
     await page.getByRole('button', { name: /Build the full label/ }).click();
