@@ -1,0 +1,23 @@
+# Grammage
+
+> The carbon label for software. Grammage calculates a Software Carbon Intensity (SCI, ISO/IEC 21031:2024) score: grams of CO2e per functional unit such as a request, user or minute streamed. Labels are encoded in their own URL, so nothing is stored.
+
+## Pages
+
+- [Label studio](https://grammage.iamabuhuraira7.workers.dev/studio): build a label from servers, storage, network and devices; get a ranked reduction plan.
+- [Grid](https://grammage.iamabuhuraira7.workers.dev/grid): live 48-hour grid carbon intensity for Great Britain and 15 European countries, a job window finder, and cloud regions ranked by intensity.
+- [Claims checker](https://grammage.iamabuhuraira7.workers.dev/claims): test carbon neutral, net zero, 100% renewable and 24/7 carbon-free claims against their definitions.
+- [Compare](https://grammage.iamabuhuraira7.workers.dev/compare): totals against intensity for two labels.
+- [Method](https://grammage.iamabuhuraira7.workers.dev/method): formulas, coefficients, data sources and licences.
+
+## API
+
+- [POST /api/sci](https://grammage.iamabuhuraira7.workers.dev/method#api): send a label as JSON, receive the SCI score, breakdown, validation issues, a token, and label and badge links.
+- GET /api/sci?l=TOKEN: the same for an existing token.
+- GET /b/TOKEN.svg: README badge.
+- GET /api/grid?zone=gb: normalised live grid intensity.
+- GET /api/zones: annual-average grid catalogue with sources.
+
+## Source
+
+- [GitHub](https://github.com/abuhuraira99/grammage)

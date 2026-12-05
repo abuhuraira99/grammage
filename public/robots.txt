@@ -1,0 +1,4 @@
+User-agent: *
+Allow: /
+
+Sitemap: https://grammage.iamabuhuraira7.workers.dev/sitemap.xml

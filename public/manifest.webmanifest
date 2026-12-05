@@ -1,0 +1,14 @@
+{
+  "name": "Grammage · The carbon label for software",
+  "short_name": "Grammage",
+  "description": "Weigh software in grams of CO2e per request, user or minute with the SCI method.",
+  "start_url": "/",
+  "display": "standalone",
+  "background_color": "#e4e6e2",
+  "theme_color": "#233490",
+  "icons": [
+    { "src": "/favicon.svg", "sizes": "any", "type": "image/svg+xml" },
+    { "src": "/apple-touch-icon.png", "sizes": "180x180", "type": "image/png" },
+    { "src": "/icon-512.png", "sizes": "512x512", "type": "image/png", "purpose": "any maskable" }
+  ]
+}
