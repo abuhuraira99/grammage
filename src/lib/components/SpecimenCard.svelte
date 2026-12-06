@@ -94,23 +94,20 @@
 
       <dl class="facts">
         <div>
-          <dt>Energy</dt>
-          <dd class="num">{energy(result.energyKwh)} <span class="per">a month</span> <Ticket text={result.measuredShare >= 0.5 ? `Mostly measured energy (${percent(result.measuredShare)}), PUE included.` : `Calculated with the Teads CPU power curve, memory, storage and network coefficients, PUE included. ${percent(result.measuredShare)} measured.`} /></dd>
+          <dt>Energy <Ticket text={result.measuredShare >= 0.5 ? `Mostly measured energy (${percent(result.measuredShare)}), PUE included.` : `Calculated with the Teads CPU power curve, memory, storage and network coefficients, PUE included. ${percent(result.measuredShare)} measured.`} /></dt>
+          <dd class="num">{energy(result.energyKwh)} <span class="per">a month</span></dd>
         </div>
         <div>
-          <dt>Grid</dt>
-          <dd class="num">
-            {intensity(weightedI)}
-            {#if primaryGrid}<Ticket text="{primaryGrid.name}: {Math.round(primaryGrid.g)} g/kWh. {primaryGrid.source}." />{/if}
-          </dd>
+          <dt>Grid {#if primaryGrid}<Ticket text="{primaryGrid.name}: {Math.round(primaryGrid.g)} g/kWh. {primaryGrid.source}." />{/if}</dt>
+          <dd class="num">{intensity(weightedI)}</dd>
         </div>
         <div>
           <dt>Boundary</dt>
           <dd>{inside.length} in{#if result.excluded.length}, {result.excluded.length} out{/if}</dd>
         </div>
         <div>
-          <dt>Volume</dt>
-          <dd class="num">{count(result.units)} {plural(unit, result.units)} <Ticket text="Functional unit R for one month, supplied by the label author." /></dd>
+          <dt>Volume <Ticket text="Functional unit R for one month, supplied by the label author." /></dt>
+          <dd class="num">{count(result.units)} {plural(unit, result.units)}</dd>
         </div>
       </dl>
 
@@ -387,6 +384,11 @@
     border-left: 1px solid var(--card-rule);
   }
   .facts dt {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 0.4rem;
+    min-height: 1.25rem;
     font-size: 0.66rem;
     font-weight: 650;
     font-stretch: 80%;

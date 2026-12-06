@@ -161,7 +161,8 @@
   @media (max-width: 40rem) {
     .leaf {
       transform-origin: 1.5rem calc(100% - 1.5rem);
-      transform: translate(calc(var(--d) * 5px), calc(var(--d) * -9px)) rotate(calc(var(--d) * 1.2deg));
+      /* Up and to the left, unrotated, so the deepest leaf stays inside the gutter. */
+      transform: translate(calc(var(--d) * -4px), calc(var(--d) * -10px));
     }
     .fan {
       margin-top: 1.75rem;

@@ -733,6 +733,12 @@
     height: 22px;
     width: auto;
   }
+  @media (max-width: 30rem) {
+    .api__code {
+      white-space: pre-wrap;
+      overflow-wrap: anywhere;
+    }
+  }
   .api__code {
     margin: 0;
     padding: var(--s-4);
