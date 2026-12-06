@@ -66,7 +66,7 @@
   const verdictWord = { supported: 'Supported', conditional: 'With conditions', 'not-supported': 'Not supported', unknown: 'Not enough data' } as const;
 
   // --- badge preview -------------------------------------------------------
-  const origin = location.origin;
+  const host = location.host;
   let badgeSrc = $state('');
   onMount(async () => {
     badgeSrc = (await labelLinks(anatomy.label)).badge;
@@ -299,10 +299,7 @@
       {#if badgeSrc}
         <img class="api__badge" src={badgeSrc} alt="Badge reading: SCI 2.32 mg CO2e per request" height="22" />
       {/if}
-      <pre class="api__code"><code>curl -X POST \
-  {origin}/api/sci \
-  -H "content-type: application/json" \
-  -d @label.json</code></pre>
+      <pre class="api__code"><code><span class="ln">HOST={host}</span><span class="ln">curl --json @label.json \</span><span class="ln ln--cont">https://$HOST/api/sci</span></code></pre>
       <a href="/method#api">API reference <Icon name="arrow-right" size={14} /></a>
     </div>
   </div>
@@ -733,10 +730,22 @@
     height: 22px;
     width: auto;
   }
+  /* One block per command line. Long lines wrap only at spaces and the wrapped
+     part hangs under its own line, so a narrow screen never splits a token. */
+  .api__code .ln {
+    display: block;
+    padding-left: 2ch;
+    text-indent: -2ch;
+    white-space: pre-wrap;
+    overflow-wrap: normal;
+  }
+  .api__code .ln--cont {
+    padding-left: 4ch;
+  }
   @media (max-width: 30rem) {
-    .api__code {
-      white-space: pre-wrap;
-      overflow-wrap: anywhere;
+    .api .api__code {
+      font-size: 0.68rem;
+      padding: var(--s-3);
     }
   }
   .api__code {
